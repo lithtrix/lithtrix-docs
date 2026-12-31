@@ -18,7 +18,7 @@ Every call sends `Authorization: Bearer` with that key. The base URL is `https:/
 
 The action trail request uses the API's default JSON response. The script writes that JSON to `action_trail.json`.
 
-File download is optional, and only for older agents that already have stored files. Newer agents have none. The script tries files last. If that step fails — for example HTTP 402, 403, or 404, or a missing field — it prints a short warning and still finishes. Profile, memory, and the action trail are already saved and do not depend on the file step.
+The file step only matters if your agent has stored [files](/files). The script tries files last. If that step fails — for example HTTP 402, 403, or 404, or a missing field — it prints a short warning and still finishes. Profile, memory, and the action trail are already saved and do not depend on the file step.
 
 | Data | Request | Written to |
 |------|---------|------------|

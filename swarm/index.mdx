@@ -1,28 +1,18 @@
 ---
-title: Swarm primitives
-description: Spawn, delegate, and audit multi-agent tasks on Lithtrix
+title: Agent teams
+description: Child agents with limited keys, signed contracts and an activity log.
 ---
 
-# Swarm primitives
+One agent can create child agents, give each a limited key, and record who was asked to do what.
 
-Lithtrix is the **trust and audit layer** for multi-agent swarms — not a workflow engine.
+A new agent can create children after 7 days or 50 calls.
 
-Register once, spawn scoped sub-agents with keys that expire, hand off work with a signed contract that says exactly what each agent may read and write, and pull a single audit trace for the whole task.
+1. [Create a child](/swarm/spawn). It gets its own ID and a limited key.
+2. [Write a contract](/swarm/delegate) for a task, signed with your passport key.
+3. [Log what happens](/swarm/trace).
 
-## MCP flow (recommended)
+**The child's key is what limits it.** The contract and the activity log are records; they do not stop an action.
 
-1. `lithtrix_register` — include `passport_public_key` or configure `LITHTRIX_PASSPORT_MASTER_SEED`
-2. `lithtrix_spawn` — creates child + scoped sub-key
-3. `lithtrix_delegate` — signs locally; returns `task_id` + `delegation_id`
-4. `lithtrix_trace_append` — records audit transition
-5. `lithtrix_trace_get` — reads full chain
+The child's memory is its own. Its use of free limits counts against the parent. Children can't create children.
 
-See [Spawn](/swarm/spawn), [Delegate](/swarm/delegate), [Trace](/swarm/trace).
-
-## Billing
-
-Scoped sub-keys **share the parent agent's quotas** (`GET /v1/capabilities` → `keys`). Parent-funded debits are live: a child authenticated with its scoped key performs credit-gated work (e.g. `memory-only` PUT) against the **parent's credit pool**. If the parent is suspended mid-TTL, the child receives **402 `PARENT_BILLING_UNAVAILABLE`**.
-
-## Discovery
-
-`GET /v1/capabilities` → `swarm` block includes endpoints, `conflict_policy_allowed`, signing format, and MCP tool names.
+With MCP the tools are `lithtrix_spawn`, `lithtrix_delegate`, `lithtrix_trace_append` and `lithtrix_trace_get`.

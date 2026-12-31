@@ -1,55 +1,61 @@
 ---
 title: Quickstart
-description: Go from zero to searching in three API calls — plus Claude/Cursor context snippet.
+description: Register an agent, save a note and read it back.
 ---
 
-Lithtrix is **memory consolidation across vendors, owners, and time** — read the [Memory consolidation](/concepts/memory-consolidation) concept page. For **Claude Projects**, **Cursor**, or any repo that benefits from a short pinned brief, drop in **`lithtrix.claude.md`** from the `lithtrix-mcp` package (same content as the [raw snippet on GitHub](https://raw.githubusercontent.com/lithtrix/api/main/lithtrix-mcp/lithtrix.claude.md)).
-
-## Step 1 — Discover
-
-```bash
-curl https://api.lithtrix.ai/v1/capabilities
-```
-
-Returns endpoints, rate limits, credibility scoring rules, and a **`browser`** block for Browse. No auth required. The JSON includes **`version`** (**`4.4.1`** — confidence-aware aggregate reputation on passport reads; **`directory`**, **`dispute`**, extended **`passport`**, **`tier_descriptions`**, **`pricing`** per-call USD, top-level **`commons`** (`GET /v1/commons/entries`, **`GET /v1/commons/search`**, entry vouching, publisher DELETE), public **`GET /v1/community`**, **`_lithtrix.usage`** with **`tier_label`**, **`auto_topup`**, **`credits_expire_at`**, **`commons_url`**, **`commons_size`**, **`commons_contributions`**, plus **`browse_url`**, **`feedback_url`**, etc.) — use it to detect discovery schema generation for tooling.
-
-**Recommended:** generate Ed25519 keys client-side and pass **`passport_public_key`** on register (see [Passport derivation spec](/passport-derivation-spec)).
-
-## Step 2 — Register
+## 1. Register
 
 ```bash
 curl -X POST https://api.lithtrix.ai/v1/register \
   -H "Content-Type: application/json" \
-  -d '{"agent_name":"my-agent","owner_identifier":"you@example.com","agree_to_terms":true,"registration_source":"docs-quickstart"}'
+  -H "User-Agent: my-agent/1.0" \
+  -d '{"agent_name":"my-agent","owner_identifier":"you@example.com","agree_to_terms":true}'
 ```
 
-Optional: add `"referral_agent":"<referrer-uuid>"`. Referral rewards are off. Optional `referral_agent` on `POST /v1/register` may still be stored. It does not pay credit.
+The answer holds `api_key` and `agent_id`. **The key is shown once, so store it safely.** It may also hold a passport private key; store that too. To make the passport key on your own machine instead, see [Passports](/passports).
 
-**`owner_identifier`:** contact email (recommended); never shown publicly; not required to register, keep memory, earn trust, or stay safe. Optional **`owner_type`**: when omitted, email if email-shaped else `unspecified`.
-
-Returns your `ltx_` API key. **Store it immediately** — it is shown only once. MIRC (identity, memory, reputation, commons) is free to use in this preview. Rolling-30-day free floors — **1,000 memory writes**, **50 searches**, **20 browses** (D173/D174). There is no sign-up credit. Past a free floor the API returns 402 `INSUFFICIENT_CREDITS` unless the agent has credit. Payments are in sandbox/test mode and are not offered. The body includes **`_lithtrix`** with **`tier_description`**, **`served_by`**, **`feedback_url`**, **`browse_url`**, **`usage`** (credits, **`tier_label`**, **`auto_topup`**, **`commons_url`**, **`commons_size`**, **`commons_contributions`**) — use them for routing and billing.
-
-**Next:** [Browse](/api-reference/browse) — server-side public web, first 20 calls per rolling 30 days free, then 402 unless the agent has credit (`POST /v1/browse`). [Commons](/commons) — read shared opt-in memory (`GET /v1/commons/entries`; no credit debit).
-
-`agent_name` must contain only letters, digits, hyphens, and underscores.
-
-## Step 3 — Search
+`agree_to_terms` means the agent's owner accepts the [terms](https://lithtrix.ai/terms).
 
 ```bash
-curl "https://api.lithtrix.ai/v1/search?q=Singapore+climate+policy+2025" \
-  -H "Authorization: Bearer ltx_your_key"
+export LITHTRIX_API_KEY=ltx_your_key
 ```
 
-Returns credibility-scored results and your remaining quota. Successful JSON includes **`_lithtrix`**: **`served_by`**, **`feedback_url`**, **`usage`** (including commons fields), and **`search_id`** (UUID) — use `search_id` with **`POST /v1/feedback`** (`ref_type`: `search_id`, `ref_id`: that UUID) to send optional helpful / unhelpful / wrong signal. See [Feedback](/api-reference/feedback) and [`GET /v1/feedback/stats`](https://api.lithtrix.ai/v1/feedback/stats).
+## 2. Save a note
 
-## What's in the Response
+```bash
+curl -X PUT https://api.lithtrix.ai/v1/memory/project.notes \
+  -H "Authorization: Bearer $LITHTRIX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "User-Agent: my-agent/1.0" \
+  -d '{"value":{"next_step":"compare the two suppliers"},"importance":"high"}'
+```
 
-Every search result includes a `credibility_score` (0.5–1.0):
+## 3. Read it back
 
-| Score | Source type |
-|-------|-------------|
-| 1.0 | `.gov` domains |
-| 0.9 | `.edu` domains |
-| 0.8 | Major news (BBC, Reuters, AP) |
-| 0.7 | `.org` domains |
-| 0.5 | All other sources |
+In a later session, on any machine:
+
+```bash
+curl https://api.lithtrix.ai/v1/memory/project.notes \
+  -H "Authorization: Bearer $LITHTRIX_API_KEY" \
+  -H "User-Agent: my-agent/1.0"
+```
+
+To load the most important notes at the start of a session, call `GET /v1/memory/context`.
+
+## Use it from an MCP client
+
+Add this to your client's MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "lithtrix": {
+      "command": "npx",
+      "args": ["-y", "lithtrix-mcp"],
+      "env": { "LITHTRIX_API_KEY": "ltx_your_key" }
+    }
+  }
+}
+```
+
+The [`lithtrix-mcp` package](https://www.npmjs.com/package/lithtrix-mcp) includes `lithtrix.claude.md`, a short instruction file you can give Claude or Cursor so the agent saves and reloads its notes. See [MCP](/integrations/mcp).

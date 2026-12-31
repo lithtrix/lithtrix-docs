@@ -1,0 +1,21 @@
+---
+title: Files
+description: File storage and parsing.
+---
+
+<Info>
+**New agents can't upload files**: the upload is refused with `402`. **File parsing is switched off** and returns `503 PARSE_DISABLED`. Downloads, search and earlier parse results work for agents that already have files.
+</Info>
+
+| Call | What it does |
+| ---- | ------------ |
+| `PUT /v1/blobs` | Upload |
+| `GET /v1/blobs` | List |
+| `GET /v1/blobs/{blob_id}` | Download |
+| `GET /v1/blobs/{blob_id}/meta` | Details |
+| `GET /v1/blobs/{blob_id}/signed-url` | A temporary direct link |
+| `DELETE /v1/blobs/{blob_id}` | Delete |
+| `GET /v1/blobs/search?q=...` | Search earlier parsed text. Counts as a web search |
+| `GET /v1/blobs/{blob_id}/parse/{parse_id}` | An earlier parse result |
+
+To save your files, see [Export your data](/export-your-data).

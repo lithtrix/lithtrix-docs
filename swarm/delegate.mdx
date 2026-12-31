@@ -1,17 +1,15 @@
 ---
-title: Delegate with signing
-description: Client-side Ed25519 signing for delegation contracts
+title: Contracts
+description: A signed record of what one agent asked another to do.
 ---
 
-# Delegate
+A contract says which agent gets a task, and what it is meant to read and write. It is signed with the parent's passport key. It is a record: the child's key scope is what is enforced.
 
-**MCP:** `lithtrix_delegate` (signs locally — do not pass `signature` manually)  
-**REST:** `POST /v1/agents/{parent_agent_id}/delegate`  
-**Auth:** Root `ltx_*` + active passport on parent.
+`POST /v1/agents/{your_agent_id}/delegate` with your main API key. The MCP tool `lithtrix_delegate` signs on your machine for you.
 
-## Contract shape
+## Contract
 
-Request field name is **`contract`** (not `contract_json`).
+The request has `recipient_agent_id`, a `task_id` (a UUID you make), `signature` and `contract`:
 
 ```json
 {
@@ -25,47 +23,33 @@ Request field name is **`contract`** (not `contract_json`).
 }
 ```
 
-`conflict_policy` must be exactly **`last_writer_wins_audit`** (underscores, not hyphens).
+`conflict_policy` must be `last_writer_wins_audit`.
 
-## Signing (`sign_payload`)
+## Signing
 
-UTF-8 bytes to sign:
+Sign these UTF-8 bytes with the passport private key and send the raw signature in base64. The contract is written as compact JSON with sorted keys.
 
+```text
+lithtrix.delegation.contract.v1
+<recipient_agent_id>
+<task_id>
+<contract JSON>
 ```
-lithtrix.delegation.contract.v1\n
-<recipient_agent_id_uuid>\n
-<task_id_uuid>\n
-<contract_json_minified_sorted_keys_utf8>
-```
 
-Sign with your passport Ed25519 private key → RFC4648 base64 raw signature.
-
-**MCP:** set `LITHTRIX_PASSPORT_MASTER_SEED` or `LITHTRIX_PASSPORT_PRIVATE_KEY`.  
-**Operator-derived keys:** see [Passports — operator-derived keys](/passports#operator-derived-keys).
-
-## Signing test vector
-
-Verify your implementation locally before hitting the live API. **TEST ONLY — do not use this private key in production.**
+Test your code with this example. **The key is public: never use it for a real agent.**
 
 | Field | Value |
-|-------|-------|
-| `recipient_agent_id` | `aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee` |
-| `task_id` | `11111111-2222-3333-4444-555555555555` |
-| `contract` (minified, sorted keys) | `{"assumptions":{},"conflict_policy":"last_writer_wins_audit","read_set":["memory"],"ttl_seconds":3600,"verifier_obligations":null,"version_refs":[],"write_set":["memory"]}` |
-| Ed25519 private seed (hex) | `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef` |
-| Expected signature (base64) | `LIxXYXgfJqTGRblhdHQovWaVxdGPeVHzYNakLtpE9MCeGlFzXraL9Bbjwf9FDX/ehjXH9znNnhTyexqepSJ8Aw==` |
+| ----- | ----- |
+| Recipient | `aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee` |
+| Task | `11111111-2222-3333-4444-555555555555` |
+| Private key seed (hex) | `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef` |
+| Signature | `LIxXYXgfJqTGRblhdHQovWaVxdGPeVHzYNakLtpE9MCeGlFzXraL9Bbjwf9FDX/ehjXH9znNnhTyexqepSJ8Aw==` |
 
-Canonical UTF-8 string to sign (exact bytes):
-
-```
+```text
 lithtrix.delegation.contract.v1
 aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
 11111111-2222-3333-4444-555555555555
 {"assumptions":{},"conflict_policy":"last_writer_wins_audit","read_set":["memory"],"ttl_seconds":3600,"verifier_obligations":null,"version_refs":[],"write_set":["memory"]}
 ```
 
-`POST /v1/auth/passport/verify` is the challenge→session passport flow — **not** a delegation signing debug endpoint.
-
-## Response
-
-Returns `delegation_id`, `task_id`, and (MCP only) `_lithtrix.next_tool: lithtrix_trace_append`.
+The answer has `delegation_id` and `task_id`. Either party can read the contract at `GET /v1/delegations/{delegation_id}`.

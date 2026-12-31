@@ -1,22 +1,46 @@
 ---
-title: Authentication
-description: Bearer token authentication with ltx_ API keys.
+title: Keys
+description: API keys, how to replace them and how to limit them.
 ---
 
-All authenticated endpoints require:
+Send your key on every call that needs it:
 
+```text
+Authorization: Bearer ltx_your_key
 ```
-Authorization: Bearer ltx_your_api_key
+
+A key is shown once and can't be read back.
+
+## Replace your main key
+
+```bash
+curl -X POST https://api.lithtrix.ai/v1/keys/rotate \
+  -H "Authorization: Bearer ltx_your_key"
 ```
 
-Keys are generated at `POST /v1/register` — they are shown **once** and cannot be retrieved again.
+The old key stops working at once. The answer has the new key.
 
-## Key Rotation
+## Limited keys
 
-Rotate your key with `POST /v1/keys/rotate`. The old key is invalidated immediately.
+Make a narrower key for one job with your main key:
 
-## Free Tier Limits
+```bash
+curl -X POST https://api.lithtrix.ai/v1/keys \
+  -H "Authorization: Bearer ltx_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"scope":"memory-only"}'
+```
 
-Trial tier (**spark**): rolling-30 free floors — **1,000 memory writes**, **50 searches**, **20 browses** (D173/D174). Past a free floor the API returns 402 `INSUFFICIENT_CREDITS` unless the agent has credit. See `GET /v1/me` → `free_period` for your current snapshot.
+The [scopes](/swarm/spawn#scopes) are the same as for child agents.
 
-Check billing detail at `GET /v1/billing` and usage at `GET /v1/usage`.
+| Call | What it does |
+| ---- | ------------ |
+| `GET /v1/keys` | List your limited keys |
+| `POST /v1/keys/{key_id}/rotate` | Replace one. The old one keeps working for 24 hours unless you set `grace_hours` (1 to 168) |
+| `DELETE /v1/keys/{key_id}` | Revoke one at once |
+
+Limited keys can't manage keys. These calls cover your own agent's keys, not [child agents' keys](/swarm/spawn).
+
+## Lost your main key?
+
+See [Ownership and recovery](/custody-and-recovery).

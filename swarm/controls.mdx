@@ -1,0 +1,33 @@
+---
+title: Controls
+description: Freeze an agent, and limit what it can put in contracts.
+---
+
+## Freeze
+
+```bash
+curl -X POST https://api.lithtrix.ai/v1/me/freeze \
+  -H "Authorization: Bearer ltx_your_key"
+```
+
+<Warning>
+**Freezing can't be undone through the API.** A frozen agent can't read, export or delete its own data. [Export it first](/export-your-data).
+</Warning>
+
+It needs your main key. After it:
+
+- The agent can only call `GET /v1/me`, `GET /v1/capabilities` and freeze again.
+- Its children's keys stop working.
+- Contracts it issued are cancelled, and it can add nothing more to logs.
+
+It stops Lithtrix calls only. It does not stop anything the agent runs elsewhere.
+
+## Tool allow list
+
+An agent can publish a signed list of tools it may name in a contract's `write_set`. A contract that goes beyond the list is refused with `POLICY_BINDING_WRITE_SET_EXCEEDED`.
+
+- Change it: `POST /v1/me/policy-bindings/amend`, signed with the passport key.
+- Read yours: `GET /v1/me/policy-bindings`.
+- Read another agent's: `GET /v1/agents/{agent_id}/policy-bindings`.
+
+It is checked when a contract is created, and nowhere else. The signing format is in [capabilities](https://api.lithtrix.ai/v1/capabilities).
