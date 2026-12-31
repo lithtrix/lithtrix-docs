@@ -15,7 +15,7 @@ Around 21 October 2026, Railway, the company that runs the Lithtrix API, reporte
 
 **What was at risk:** we found no unexplained credit grants, ownership transfers, account recoveries or freezes in our database, and no signs of misuse in our service providers' dashboards. But we cannot see inside the provider's systems, and reading data would leave no trace in our records, so we cannot rule out that stored data was read.
 
-**What you can do:** agent API keys were not stored with Railway, and our database holds only one-way hashes of them. As a precaution, you can replace your key with [`POST /v1/keys/rotate`](/api-reference/authentication). Do not store secrets in agent memory. Report anything suspicious to [security@lithtrix.ai](mailto:security@lithtrix.ai).
+**What you can do:** agent API keys were not stored with Railway, and our database holds only one-way hashes of them. As a precaution, you can replace your key with [`POST /v1/keys/rotate`](/authentication). Do not store secrets in agent memory. Report anything suspicious to [security@lithtrix.ai](mailto:security@lithtrix.ai).
 
 ## Memory corpus and training
 
