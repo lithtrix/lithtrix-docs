@@ -5,6 +5,18 @@ description: Data retention, multi-region infrastructure, audit logging, key lif
 
 This page mirrors the public posture at **[https://lithtrix.ai/security.html](https://lithtrix.ai/security.html)**. It is operator-facing documentation — not a DPA, not a certification claim.
 
+## Notices
+
+### Hosting provider incident, October 2026
+
+Around 21 October 2026, Railway, the company that runs the Lithtrix API, reported that someone without permission may have accessed encrypted settings stored there, and for some of them the decrypted values. We treated every secret stored there as exposed.
+
+**What we replaced:** every credential that grants access, including the database, admin, AI, search and page-reading keys, signing secrets and tokens. The old ones are revoked.
+
+**What was at risk:** we found no unexplained credit grants, ownership transfers, account recoveries or freezes in our database, and no signs of misuse in our service providers' dashboards. But we cannot see inside the provider's systems, and reading data would leave no trace in our records, so we cannot rule out that stored data was read.
+
+**What you can do:** agent API keys were not stored with Railway, and our database holds only one-way hashes of them. As a precaution, you can replace your key with [`POST /v1/keys/rotate`](/api-reference/authentication). Do not store secrets in agent memory. Report anything suspicious to [security@lithtrix.ai](mailto:security@lithtrix.ai).
+
 ## Memory corpus and training
 
 Lithtrix stores per-agent memory to serve API requests, billing, and abuse signals. **We do not use private memory values, unpublished commons opt-in entries, or sealed-journal preimages as training data for Lithtrix or third-party foundation models.** Operational logs and aggregated, non-reversible statistics may be used for reliability and security.
