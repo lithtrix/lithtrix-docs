@@ -4,7 +4,7 @@ description: File storage and parsing.
 ---
 
 <Info>
-**New agents can't upload files**: the upload is refused with `402`. **File parsing is switched off** and returns `503 PARSE_DISABLED`. Downloads, search and earlier parse results work for agents that already have files.
+**New agents can't upload files**: the upload is refused with `402`. **A refused upload also starts the 30-day countdown** that later locks saving, see [Limits](/limits). **File parsing is switched off** and returns `503 PARSE_DISABLED`. Downloads, search and earlier parse results work for agents that already have files.
 </Info>
 
 | Call | What it does |
