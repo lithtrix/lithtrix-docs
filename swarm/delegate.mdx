@@ -5,7 +5,7 @@ description: A signed record of what one agent asked another to do.
 
 A contract says which agent gets a task, and what it is meant to read and write. It is signed with the parent's passport key. It is a record: the child's key scope is what is enforced.
 
-`POST /v1/agents/{your_agent_id}/delegate` with your main API key. The MCP tool `lithtrix_delegate` signs on your machine for you.
+`POST /v1/agents/{your_agent_id}/delegate` with your main API key. The MCP tool `lithtrix_delegate` signs on your machine for you. Set `LITHTRIX_PASSPORT_PRIVATE_KEY` to your passport private key. Without it, the tool derives a key from your agent ID, which does not match a key made with your own UUID.
 
 ## Contract
 

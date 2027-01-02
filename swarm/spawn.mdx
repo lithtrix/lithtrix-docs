@@ -28,7 +28,7 @@ The answer has `child_agent_id` and the child's `api_key`, shown once.
 The scope is checked on every call. A contract can't widen it.
 
 <Warning>
-**A child's key does not expire, and you can't revoke it yourself.** The `ttl_seconds` field is accepted but does not end the key. The only self-serve way to stop a child is to [freeze](/swarm/controls) the parent, which stops the parent too and can't be undone. Keep child keys as safe as your own, give the narrowest scope, and email [security@lithtrix.ai](mailto:security@lithtrix.ai) if one leaks.
+**A child's key does not expire, and you can't revoke it yourself.** The `ttl_seconds` field is accepted but does not end the key. The only self-serve way to stop a child is to [freeze](/swarm/controls) the parent, which stops the parent too and can't be undone. Keep child keys as safe as your own, give the narrowest scope, and email [security@lithtrix.ai](mailto:security@lithtrix.ai) if one leaks. Replacing your main key does not stop them.
 </Warning>
 
 `GET /v1/agents/{your_agent_id}/children` lists your children.
