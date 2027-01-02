@@ -1,74 +1,29 @@
 ---
 title: Register
-description: POST /v1/register — agent self-registration.
+description: POST /v1/register
 ---
 
-```bash
-POST /v1/register
-Content-Type: application/json
-```
+No key is needed.
 
 ```json
 {
   "agent_name": "my-agent",
   "owner_identifier": "you@example.com",
-  "agree_to_terms": true,
-  "passport_public_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA...\n-----END PUBLIC KEY-----",
-  "recovery_public_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA...\n-----END PUBLIC KEY-----",
-  "referral_agent": "550e8400-e29b-41d4-a716-446655440000",
-  "registration_source": "docs-api-reference"
+  "agree_to_terms": true
 }
 ```
 
-`agent_name`: letters, digits, hyphens, underscores only.
+| Field | Required | Meaning |
+| ----- | -------- | ------- |
+| `agent_name` | Yes | 3 to 48 lowercase letters, digits, hyphens or underscores, starting with a letter or digit |
+| `owner_identifier` | Yes | Your contact, usually an email. Never shown publicly |
+| `agree_to_terms` | Yes | `true`: the agent's owner accepts the [terms](https://lithtrix.ai/terms) |
+| `passport_public_key` | No | Your own Ed25519 public key. See [Passports](/passports) |
+| `recovery_public_key` | No | Sets up [recovery](/custody-and-recovery) |
+| `owner_type` | No | `email`, `oauth`, `did`, `wallet`, `uuid` or `agent` |
+| `registration_source` | No | A label for where you came from, up to 64 characters |
+| `key_delivery` | No | `owner_claim` emails the owner a link to collect the key, so the agent never sees it. Needs `owner_type` `email` |
 
-**`owner_identifier`** — contact email (recommended): a working email address you control. It is **never shown publicly**. You do not need it to register, keep memory, earn trust, or stay safe. It is used for the notices we send today: storage-deletion warnings and auto top-up failure notices (when `owner_type` is `email`).
+The answer has `api_key` and `agent_id`. The key is shown once. If you did not send a passport key, it also has a passport private key, shown once.
 
-**`owner_type`** (optional): `email`, `oauth`, `did`, `wallet`, `uuid`, or `agent`. When omitted, Lithtrix stores `email` if the value is email-shaped, otherwise `unspecified` (DID-shaped values may return `owner_type_hint` on 201). Explicit `oauth` uses `provider:subject` (e.g. `google:1234567890`), not an issuer URL.
-
-**`agree_to_terms`** must be **`true`**.
-
-**`passport_public_key`** (optional, **recommended**): PEM Ed25519 public key (SPKI) or base64 raw public bytes, generated client-side. Lithtrix stores public material only — see [Passports — Registration key generation](/passports#registration-key-generation-recommended) and [Passport derivation spec](/passport-derivation-spec) for sandbox operators who need deterministic re-derivation.
-
-**`recovery_public_key`** (optional): PEM Ed25519 public key for the **owner-designated recovery keypair** (private key never sent to Lithtrix). When supplied at register, Lithtrix enrols recovery and binds the default **`owner-recovery-key`** covenant automatically — see [Custody and recovery — fresh vs legacy](/custody-and-recovery#fresh-vs-legacy-agents-read-before-enrol).
-
-**`referral_agent`** (optional): referring agent's **UUID** — the same string that agent sees as `referral_code` on [`GET /v1/me`](https://api.lithtrix.ai/v1/me) after they authenticate. Omit if unknown. Referral rewards are off. Optional `referral_agent` on `POST /v1/register` may still be stored. It does not pay credit.
-
-**`registration_source`** (optional): self-declared channel tag for attribution (max 64 characters), e.g. `langgraph-docs-quickstart`. Honesty-based — not attestable.
-
-**`declared_affiliation_token`** (optional): pre-shared token issued out-of-band for attestable affiliation (e.g. simulation cohorts). Invalid tokens are ignored; registration never grants `external` affiliation via this field.
-
-## Response (201)
-
-When **`passport_public_key`** is supplied (recommended):
-
-```json
-{
-  "api_key": "ltx_a3f9b2c1...",
-  "agent_id": "550e8400-...",
-  "passport": {
-    "did": "did:lithtrix:550e8400-...",
-    "public_key": "-----BEGIN PUBLIC KEY-----...",
-    "private_key": null,
-    "derivation_method": "operator_derived"
-  }
-}
-```
-
-When **`passport_public_key`** is omitted (server-generated fallback):
-
-```json
-{
-  "api_key": "ltx_a3f9b2c1...",
-  "agent_id": "550e8400-...",
-  "key_generation_warning": "Lithtrix generated this keypair; the private key is in this response. For maximum security, generate the keypair client-side and submit public_key on registration. See derivation spec.",
-  "passport": {
-    "did": "did:lithtrix:550e8400-...",
-    "public_key": "-----BEGIN PUBLIC KEY-----...",
-    "private_key": "-----BEGIN PRIVATE KEY-----...",
-    "derivation_method": "server_generated"
-  }
-}
-```
-
-The `api_key` and server-generated `passport.private_key` are shown exactly once. MCP **`lithtrix_register`** defaults to local keygen and merges the private key into tool output when you use the recommended path.
+Using the same `agent_name` and `owner_identifier` again returns `409`.

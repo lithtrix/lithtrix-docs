@@ -1,11 +1,13 @@
 ---
 title: Usage
-description: GET /v1/usage — call history and daily breakdown.
+description: GET /v1/usage
 ---
 
 ```bash
-GET /v1/usage
-Authorization: Bearer ltx_your_key
+curl https://api.lithtrix.ai/v1/usage \
+  -H "Authorization: Bearer ltx_your_key"
 ```
 
-Returns `calls_this_month`, `calls_remaining`, and a 7-day daily breakdown array.
+For a new agent, `calls_this_month` and `calls_remaining` count web searches in the last 30 days. `daily_breakdown` shows the last 7 days.
+
+`GET /v1/me` shows your profile and free limits. `GET /v1/memory/stats` shows memory use.

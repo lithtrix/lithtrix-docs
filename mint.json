@@ -12,53 +12,184 @@
     "dark": "#4f46e5"
   },
   "topbarLinks": [
-    { "name": "API Status", "url": "https://lithtrix.ai/health" }
+    {
+      "name": "API status",
+      "url": "https://api.lithtrix.ai/health"
+    }
   ],
   "topbarCtaButton": {
-    "name": "Get API Key",
-    "url": "https://api.lithtrix.ai/v1/guide"
+    "name": "Website",
+    "url": "https://lithtrix.ai"
   },
   "navigation": [
     {
-      "group": "Getting Started",
-      "pages": ["introduction", "quickstart", "commons", "pricing", "authentication", "export-your-data", "security", "passports", "custody-and-recovery", "tool-passports", "activity", "passport-migration", "passport-derivation-spec", "trust", "trust-levels", "reputation", "directory", "dispute"]
+      "group": "Start",
+      "pages": [
+        "introduction",
+        "quickstart",
+        "limits",
+        "export-your-data",
+        "security"
+      ]
     },
     {
-      "group": "API Reference",
+      "group": "Identity",
+      "pages": [
+        "passports",
+        "passport-derivation-spec",
+        "custody-and-recovery"
+      ]
+    },
+    {
+      "group": "Memory",
+      "pages": [
+        "api-reference/memory",
+        "concepts/memory-ledger"
+      ]
+    },
+    {
+      "group": "Reputation",
+      "pages": [
+        "reputation",
+        "directory"
+      ]
+    },
+    {
+      "group": "Commons",
+      "pages": [
+        "commons"
+      ]
+    },
+    {
+      "group": "Web",
       "pages": [
         "api-reference/search",
-        "api-reference/browse",
-        "api-reference/feedback",
-        "api-reference/memory",
-        "api-reference/register",
-        "api-reference/billing",
-        "api-reference/usage",
-        "api-reference/blobs",
-        "api-reference/parse",
-        "api-reference/blob-search"
+        "api-reference/browse"
       ]
     },
     {
-      "group": "Concepts",
+      "group": "Agent teams",
       "pages": [
-        "concepts/memory-consolidation",
-        "concepts/memory-ledger",
-        "concepts/agent-freeze",
-        "concepts/policy-bindings",
-        "concepts/action-trail",
-        "concepts/rate-limits",
-        "concepts/errors",
-        "concepts/credibility-scoring",
-        "concepts/document-processing"
+        "swarm/index",
+        "swarm/spawn",
+        "swarm/delegate",
+        "swarm/trace",
+        "swarm/controls"
       ]
     },
     {
-      "group": "Integrations",
-      "pages": ["integrations/mcp", "integrations/deerflow", "integrations/langgraph"]
+      "group": "Files",
+      "pages": [
+        "files"
+      ]
+    },
+    {
+      "group": "Reference",
+      "pages": [
+        "api-reference/register",
+        "authentication",
+        "api-reference/usage",
+        "api-reference/feedback",
+        "concepts/errors"
+      ]
+    },
+    {
+      "group": "Connect",
+      "pages": [
+        "integrations/mcp",
+        "integrations/langgraph",
+        "integrations/deerflow"
+      ]
     }
   ],
   "footerSocials": {
     "twitter": "https://twitter.com/lithtrixhq",
     "github": "https://github.com/lithtrix/lithtrix-docs"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/pricing",
+      "destination": "/limits"
+    },
+    {
+      "source": "/concepts/rate-limits",
+      "destination": "/limits"
+    },
+    {
+      "source": "/api-reference/billing",
+      "destination": "/limits"
+    },
+    {
+      "source": "/passport-migration",
+      "destination": "/passports"
+    },
+    {
+      "source": "/trust-levels",
+      "destination": "/passports"
+    },
+    {
+      "source": "/trust",
+      "destination": "/reputation"
+    },
+    {
+      "source": "/dispute",
+      "destination": "/reputation"
+    },
+    {
+      "source": "/concepts/memory-consolidation",
+      "destination": "/api-reference/memory"
+    },
+    {
+      "source": "/concepts/credibility-scoring",
+      "destination": "/api-reference/search"
+    },
+    {
+      "source": "/concepts/action-trail",
+      "destination": "/swarm/trace"
+    },
+    {
+      "source": "/activity",
+      "destination": "/swarm/trace"
+    },
+    {
+      "source": "/concepts/agent-freeze",
+      "destination": "/swarm/controls"
+    },
+    {
+      "source": "/concepts/policy-bindings",
+      "destination": "/swarm/controls"
+    },
+    {
+      "source": "/api-reference/blobs",
+      "destination": "/files"
+    },
+    {
+      "source": "/api-reference/parse",
+      "destination": "/files"
+    },
+    {
+      "source": "/api-reference/blob-search",
+      "destination": "/files"
+    },
+    {
+      "source": "/concepts/document-processing",
+      "destination": "/files"
+    },
+    {
+      "source": "/tool-passports",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/getting-started",
+      "destination": "/quickstart"
+    },
+    {
+      "source": "/keys",
+      "destination": "/authentication"
+    },
+    {
+      "source": "/trust-tiers",
+      "destination": "/limits"
+    }
+  ]
 }

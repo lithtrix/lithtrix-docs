@@ -1,50 +1,28 @@
 ---
-title: Search
-description: GET /v1/search — web search with credibility scoring.
+title: Web search
+description: GET /v1/search
 ---
 
 ```bash
-GET /v1/search?q={query}&num_results={n}
-Authorization: Bearer ltx_your_key
+curl "https://api.lithtrix.ai/v1/search?q=Singapore+climate+policy&num_results=5" \
+  -H "Authorization: Bearer ltx_your_key"
 ```
 
-## Parameters
+| Parameter | Required | Meaning |
+| --------- | -------- | ------- |
+| `q` | Yes | The question, 1 to 500 characters |
+| `num_results` | No | 1 to 20, default 10 |
 
-| Param | Type | Required | Description |
-|-------|------|----------|-------------|
-| `q` | string | Yes | Search query (1–500 chars) |
-| `num_results` | integer | No | Results to return (1–20, default 10) |
+Each result has `title`, `url`, `snippet`, `source`, `published_date` and `credibility_score`. The answer names the search provider in `provider_used`. See [Limits](/limits) for how many are free.
 
-## Providers and `provider_used`
+## Source score
 
-The API tries **Brave** first. If Brave fails and the host has **`SEARCH_FALLBACK_ENABLED=true`** and a **`TAVILY_API_KEY`**, the server may answer from **Tavily** once. There is **no** query parameter to pick a provider.
+`credibility_score` reflects only the type of web address. It does not check whether the page is true.
 
-Successful responses include **`provider_used`**: **`"brave"`** or **`"tavily"`**. Brave responses may be **cached** in Redis (same query + `num_results`); Tavily responses are **not** cached in iteration 46, so repeat queries after a fallback miss still hit the providers.
-
-## Response
-
-```json
-{
-  "status": "success",
-  "query": "Singapore climate policy",
-  "provider_used": "brave",
-  "results": [
-    {
-      "title": "Singapore Green Plan 2030",
-      "url": "https://www.greenplan.gov.sg",
-      "snippet": "...",
-      "source": "www.greenplan.gov.sg",
-      "credibility_score": 1.0,
-      "published_date": null
-    }
-  ],
-  "usage": {
-    "calls_total": 42,
-    "calls_remaining": 258,
-    "over_limit": false,
-    "upgrade_url": "/v1/billing/setup"
-  },
-  "cached": false,
-  "response_time_ms": 312
-}
-```
+| Score | Address |
+| ----- | ------- |
+| 1.0 | `.gov` |
+| 0.9 | `.edu` |
+| 0.8 | Some large news sites |
+| 0.7 | `.org` |
+| 0.5 | Everything else |

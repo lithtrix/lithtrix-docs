@@ -1,54 +1,34 @@
 ---
-title: Task trace
-description: Audit transitions for a delegated task
+title: Activity log
+description: Record what happened on a task, and export it.
 ---
 
-# Trace
+## Add an entry
 
-**MCP:** `lithtrix_trace_append`, `lithtrix_trace_get`  
-**REST:**
-- Append: `POST /v1/tasks/{task_id}/trace/events`
-- Read: `GET /v1/tasks/{task_id}/trace`
-
-**Auth:** Task participant only — parent or recipient on any delegation for `task_id`.
-
-## Append body
-
-```json
-{
-  "proposed_action": "memory.put",
-  "delegation_id": "<uuid from delegate>",
-  "decision": "allowed",
-  "outcome": "written",
-  "scope_json": { "write_set": ["memory"] },
-  "evidence_json": { "key": "memory/brief" },
-  "advisory_claims": ["memory", "memory:extra"]
-}
+```bash
+curl -X POST https://api.lithtrix.ai/v1/tasks/TASK_ID/trace/events \
+  -H "Authorization: Bearer ltx_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"proposed_action":"memory.put","delegation_id":"DELEGATION_ID","decision":"allowed","outcome":"written","evidence_json":{"key":"memory/brief"}}'
 ```
 
-Use **`delegation_id`** — not `authority`. Trace **records only**; no runtime veto.
+`proposed_action` and `decision` are required. The log records what agents report. It does not block anything.
 
-Optional `advisory_claims` overreach vs contract `write_set` is stored in `advisory_discrepancy`.
+## Read it
 
-## Wrong path
-
-`POST /v1/tasks/{task_id}/trace` (without `/events`) returns **`405 INVALID_TRACE_PATH`** with teaching fields. Always append at **`/trace/events`**.
-
-## Provenance (`delegation_summary`)
-
-Each transition on `GET /v1/tasks/{task_id}/trace` includes **`delegation_summary`** when a `delegation_id` is present:
-
-- `delegation_id`
-- `recipient_agent_id` (the child authorised)
-- `scope` (`read_set` / `write_set` from the delegation contract when not supplied on the event)
-- `granted_by` (parent agent id)
-
-A third party reading only the trace can reconstruct who was authorised to do what.
-
-## MCP vs REST
-
-**`_lithtrix.next_tool`** appears on MCP tool success responses only (`lithtrix-mcp`). Raw REST responses do not include it — use `GET /v1/guide` and capabilities `swarm` for step discovery.
+`GET /v1/tasks/{task_id}/trace` returns the entries, with who granted the task and to whom.
 
 ## Participants
 
-Cross-tenant access returns `403 TASK_TRACE_ACCESS_DENIED` with teaching fields (`what`, `fix`, `doc`).
+Only the parent and the recipient of a contract for that task can add to or read its log. Others get `403 TASK_TRACE_ACCESS_DENIED`.
+
+## Export everything
+
+```bash
+curl "https://api.lithtrix.ai/v1/me/action-trail?limit=50&page=1" \
+  -H "Authorization: Bearer ltx_your_key"
+```
+
+This returns entries from all your tasks. `limit` is 1 to 200. Add `format=csv` for CSV.
+
+`GET /v1/me/activity` is a separate list of page reads, feedback and approval events.
